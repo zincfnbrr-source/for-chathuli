@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Panchi Baby 💗</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
+      overflow: hidden;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      padding: 36px 28px;
+      border-radius: 24px;
+      box-shadow: 0 15px 35px rgba(238, 156, 167, 0.45);
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      position: relative;
+      z-index: 2;
+    }
+
+    .gif-box img {
+      width: 180px;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      color: #d6336c;
+      font-size: 1.65rem;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    p {
+      color: #6c757d;
+      font-size: 0.98rem;
+      margin-bottom: 26px;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    #yesBtn {
+      background: #ff4d6d;
+      color: white;
+      box-shadow: 0 6px 18px rgba(255, 77, 109, 0.4);
+    }
+
+    #yesBtn:hover {
+      background: #e03150;
+      transform: scale(1.06);
+    }
+
+    #noBtn {
+      background: #f1f3f5;
+      color: #495057;
+    }
+
+    .heart {
+      position: fixed;
+      bottom: -20px;
+      font-size: 24px;
+      animation: floatUp 4s linear forwards;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(-110vh) scale(1.5);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="mainCard">
+    <div class="gif-box">
+      <img id="mainGif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW5lenZyZHI5OXM2eW95b3N4eW56eW56eW56eW56eW56eW56eW56JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Bear" />
+    </div>
+    <h1 id="questionText">Chathuli, will you go on a food date with me? 🥺💗</h1>
+    <p id="subText">No cheating by eating good food without me anymore 👀</p>
+    <div class="buttons" id="btnContainer">
+      <button id="yesBtn">Yes! 💖</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const questionText = document.getElementById('questionText');
+    const subText = document.getElementById('subText');
+    const mainGif = document.getElementById('mainGif');
+    const btnContainer = document.getElementById('btnContainer');
+
+    const noMessages = [
+      "Are you sure? 🥺",
+      "Really sure?? 😭",
+      "Think again Panchi baby...",
+      "Don't do this to me 💔",
+      "I'll get your favorite dessert 👀",
+      "Last chance!! 😭"
+    ];
+
+    let noCount = 0;
+    let yesFontSize = 1;
+
+    function moveNoButton() {
+      noCount++;
+      noBtn.textContent = noMessages[Math.min(noCount - 1, noMessages.length - 1)];
+
+      // Grow the Yes button
+      yesFontSize += 0.25;
+      yesBtn.style.fontSize = `${yesFontSize}rem`;
+      yesBtn.style.padding = `${12 + noCount * 4}px ${28 + noCount * 8}px`;
+
+      // Move No button to a random spot on screen
+      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+      const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = `${randomX}px`;
+      noBtn.style.top = `${randomY}px`;
+    }
+
+    noBtn.addEventListener('mouseover', moveNoButton);
+    noBtn.addEventListener('click', moveNoButton);
+
+    yesBtn.addEventListener('click', () => {
+      questionText.textContent = "YAYYY!! I knew you'd say yes 🤍✨";
+      subText.textContent = "Get ready, it's officially a date 🥰";
+      mainGif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaW56eW56eW56eW56eW56eW56eW56eW56eW56eW56eW56eW56JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/T86i6yDyOYz7J6dPhf/giphy.gif";
+      btnContainer.style.display = 'none';
+      startHearts();
+    });
+
+    function startHearts() {
+      setInterval(() => {
+        const heart = document.createElement('div');
+        heart.classList.add('heart');
+        heart.textContent = ['💗', '💖', '🤍', '✨', '🥰'][Math.floor(Math.random() * 5)];
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.animationDuration = `${Math.random() * 2 + 2.5}s`;
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 4500);
+      }, 250);
+    }
+  </script>
+</body>
+</html>
