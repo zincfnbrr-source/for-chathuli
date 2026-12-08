@@ -354,4 +354,59 @@
         if (t < p.t0) continue;
         const grow = Math.min(1, (t - p.t0) / 0.45);
         const pos = project(p.x * grow, p.y, p.z * grow, angle);
-        projected.push({ p, ...
+        projected.push({ p, ...pos, grow });
+      }
+
+      projected.sort((a, b) => b.rz - a.rz);
+
+      ctx.font = "bold 12px Consolas, monospace";
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const { p, sx, sy, rz, grow } = item;
+        if (sx < 0 || sx >= COLS || sy < 0 || sy >= ROWS) continue;
+
+        let [r, g, b] = p.col;
+        // Depth shading
+        const shade = Math.max(0.45, Math.min(1.2, 0.85 - rz * 0.8));
+
+        if (p.type === "light") {
+          const twinkle = 0.55 + 0.45 * Math.sin(t * 6 + p.phase);
+          r = Math.min(255, r * twinkle * 1.2);
+          g = Math.min(255, g * twinkle * 1.2);
+          b = Math.min(255, b * twinkle * 1.2);
+        } else if (p.type === "garland") {
+          const shimmer = 0.8 + 0.25 * Math.sin(t * 4 + p.phase);
+          r = Math.min(255, r * shimmer);
+          g = Math.min(255, g * shimmer);
+          b = Math.min(255, b * shimmer);
+        } else {
+          r = Math.min(255, r * shade);
+          g = Math.min(255, g * shade);
+          b = Math.min(255, b * shade);
+        }
+
+        ctx.fillStyle = `rgba(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)}, ${grow})`;
+        ctx.fillText(p.char, sx * CW, sy * CH);
+      }
+
+      drawStar(t, angle);
+      drawMessage(t);
+
+      requestAnimationFrame(render);
+    }
+
+    function restart() {
+      buildScene();
+      startTime = performance.now();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space") restart();
+    });
+    canvas.addEventListener("click", restart);
+
+    buildScene();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
