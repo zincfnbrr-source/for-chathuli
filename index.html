@@ -3,190 +3,355 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>For My Panchi Baby 💗</title>
+  <title>For My Panchi Baby 🎄✨</title>
   <style>
     * {
-      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      box-sizing: border-box;
     }
-
     body {
+      background: #06070a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 100%);
       overflow: hidden;
-      padding: 20px;
+      font-family: "Consolas", "Menlo", "Courier New", monospace;
     }
-
-    .card {
-      background: rgba(255, 255, 255, 0.92);
-      padding: 36px 28px;
-      border-radius: 24px;
-      box-shadow: 0 15px 35px rgba(238, 156, 167, 0.45);
-      text-align: center;
-      max-width: 420px;
-      width: 100%;
-      position: relative;
-      z-index: 2;
+    canvas {
+      display: block;
+      max-width: 100vw;
+      max-height: 100vh;
     }
-
-    .gif-box img {
-      width: 180px;
-      height: 180px;
-      object-fit: cover;
-      border-radius: 18px;
-      margin-bottom: 20px;
-    }
-
-    h1 {
-      color: #d6336c;
-      font-size: 1.65rem;
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
-
-    p {
-      color: #6c757d;
-      font-size: 0.98rem;
-      margin-bottom: 26px;
-    }
-
-    .buttons {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      border: none;
-      border-radius: 50px;
-      padding: 12px 28px;
-      font-size: 1rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.25s ease;
-    }
-
-    #yesBtn {
-      background: #ff4d6d;
-      color: white;
-      box-shadow: 0 6px 18px rgba(255, 77, 109, 0.4);
-    }
-
-    #yesBtn:hover {
-      background: #e03150;
-      transform: scale(1.06);
-    }
-
-    #noBtn {
-      background: #f1f3f5;
-      color: #495057;
-    }
-
-    .heart {
+    .hint {
       position: fixed;
-      bottom: -20px;
-      font-size: 24px;
-      animation: floatUp 4s linear forwards;
+      bottom: 12px;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 12px;
+      letter-spacing: 0.5px;
       pointer-events: none;
-      z-index: 1;
-    }
-
-    @keyframes floatUp {
-      0% {
-        transform: translateY(0) scale(1);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(-110vh) scale(1.5);
-        opacity: 0;
-      }
     }
   </style>
 </head>
 <body>
-
-  <div class="card" id="mainCard">
-    <div class="gif-box">
-      <img id="mainGif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbW5lenZyZHI5OXM2eW95b3N4eW56eW56eW56eW56eW56eW56eW56JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Bear" />
-    </div>
-    <h1 id="questionText">Chathuli, will you go on a food date with me? 🥺💗</h1>
-    <p id="subText">No cheating by eating good food without me anymore 👀</p>
-    <div class="buttons" id="btnContainer">
-      <button id="yesBtn">Yes! 💖</button>
-      <button id="noBtn">No</button>
-    </div>
-  </div>
+  <canvas id="scene"></canvas>
+  <div class="hint">Tap or press Space to replay ✨</div>
 
   <script>
-    const yesBtn = document.getElementById('yesBtn');
-    const noBtn = document.getElementById('noBtn');
-    const questionText = document.getElementById('questionText');
-    const subText = document.getElementById('subText');
-    const mainGif = document.getElementById('mainGif');
-    const btnContainer = document.getElementById('btnContainer');
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
 
-    const noMessages = [
-      "Are you sure? 🥺",
-      "Really sure?? 😭",
-      "Think again Panchi baby...",
-      "Don't do this to me 💔",
-      "I'll get your favorite dessert 👀",
-      "Last chance!! 😭"
+    // Customize your message at the bottom of the tree here:
+    const MESSAGE = "MERRY CHRISTMAS MY PANCHI BABY 🤍";
+
+    const COLS = 90;
+    const ROWS = 74;
+    const CW = 9;
+    const CH = 14;
+    canvas.width = COLS * CW;
+    canvas.height = ROWS * CH;
+
+    const DENSITY = " .,:;+*#%@";
+    const GREEN_PALETTE = [
+      [18, 72, 34],
+      [26, 108, 48],
+      [38, 148, 66],
+      [58, 185, 86],
+      [115, 215, 135],
     ];
+    const SNOW_WHITE = [235, 244, 255];
+    const TRUNK_BROWN = [115, 74, 44];
+    const GOLD = [255, 215, 95];
+    const RED = [245, 68, 78];
+    const BLUE = [85, 165, 255];
+    const PINK = [255, 125, 185];
+    const WARM_LIGHT = [255, 232, 165];
 
-    let noCount = 0;
-    let yesFontSize = 1;
+    let particles = [];
+    let snowFlakes = [];
+    let startTime = performance.now();
 
-    function moveNoButton() {
-      noCount++;
-      noBtn.textContent = noMessages[Math.min(noCount - 1, noMessages.length - 1)];
-
-      // Grow the Yes button
-      yesFontSize += 0.25;
-      yesBtn.style.fontSize = `${yesFontSize}rem`;
-      yesBtn.style.padding = `${12 + noCount * 4}px ${28 + noCount * 8}px`;
-
-      // Move No button to a random spot on screen
-      const maxX = window.innerWidth - noBtn.offsetWidth - 20;
-      const maxY = window.innerHeight - noBtn.offsetHeight - 20;
-      const randomX = Math.max(10, Math.floor(Math.random() * maxX));
-      const randomY = Math.max(10, Math.floor(Math.random() * maxY));
-
-      noBtn.style.position = 'fixed';
-      noBtn.style.left = `${randomX}px`;
-      noBtn.style.top = `${randomY}px`;
+    function rand(min, max) {
+      return Math.random() * (max - min) + min;
     }
 
-    noBtn.addEventListener('mouseover', moveNoButton);
-    noBtn.addEventListener('click', moveNoButton);
-
-    yesBtn.addEventListener('click', () => {
-      questionText.textContent = "YAYYY!! I knew you'd say yes 🤍✨";
-      subText.textContent = "Get ready, it's officially a date 🥰";
-      mainGif.src = "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaW56eW56eW56eW56eW56eW56eW56eW56eW56eW56eW56eW56JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/T86i6yDyOYz7J6dPhf/giphy.gif";
-      btnContainer.style.display = 'none';
-      startHearts();
-    });
-
-    function startHearts() {
-      setInterval(() => {
-        const heart = document.createElement('div');
-        heart.classList.add('heart');
-        heart.textContent = ['💗', '💖', '🤍', '✨', '🥰'][Math.floor(Math.random() * 5)];
-        heart.style.left = `${Math.random() * 100}vw`;
-        heart.style.animationDuration = `${Math.random() * 2 + 2.5}s`;
-        document.body.appendChild(heart);
-
-        setTimeout(() => heart.remove(), 4500);
-      }, 250);
+    function envelope(y) {
+      return Math.pow(Math.max(0, y), 0.92);
     }
-  </script>
-</body>
-</html>
+
+    function buildScene() {
+      particles = [];
+      snowFlakes = [];
+
+      // Background falling snow
+      for (let i = 0; i < 160; i++) {
+        snowFlakes.push({
+          x: rand(0, COLS),
+          y: rand(0, ROWS),
+          speed: rand(2.5, 6.5),
+          drift: rand(-0.6, 0.6),
+          char: Math.random() < 0.35 ? "*" : ".",
+          alpha: rand(0.3, 0.85),
+        });
+      }
+
+      const Y0 = 0.08; // Top of tree
+      const Y1 = 0.84; // Bottom of branches
+      const layers = 26;
+      const tips = [];
+
+      // 1. Pine needles & snow-dusted branch tips
+      for (let i = 0; i < layers; i++) {
+        const yBase = Y0 + ((Y1 - Y0) * i) / (layers - 1);
+        const w = (yBase - Y0) / (Y1 - Y0);
+        const R = envelope(w) * 0.44;
+        const numBranches = Math.floor(6 + 13 * (1 - w));
+
+        for (let b = 0; b < numBranches; b++) {
+          const angle = (Math.PI * 2 * (b + 0.5 * Math.random())) / numBranches + i * 0.77;
+          const L = R * rand(0.82, 1.08);
+          const nPts = Math.floor(24 + 240 * L);
+          const dirX = Math.cos(angle);
+          const dirZ = Math.sin(angle);
+          const sideX = -dirZ;
+          const sideZ = dirX;
+          const tAppear = 0.3 + w * 2.2 + rand(0, 0.35);
+
+          for (let k = 0; k < nPts; k++) {
+            const s = Math.pow(Math.random(), 0.68);
+            const spread = (0.015 + 0.085 * s) * (rand(-1, 1) + rand(-1, 1)) * 0.5;
+            const px = dirX * (s * L) + sideX * spread;
+            const pz = dirZ * (s * L) + sideZ * spread;
+            const py = yBase + 0.055 * s * s + rand(-0.008, 0.008);
+
+            const isSnowTip = s > 0.78 && Math.random() < 0.42;
+            const col = isSnowTip
+              ? SNOW_WHITE
+              : GREEN_PALETTE[Math.min(GREEN_PALETTE.length - 1, Math.floor(s * GREEN_PALETTE.length))];
+
+            particles.push({
+              x: px,
+              y: py,
+              z: pz,
+              col,
+              char: isSnowTip ? "*" : DENSITY[Math.floor(rand(2, 7))],
+              t0: tAppear + s * 0.35,
+              type: "needle",
+            });
+          }
+
+          tips.push({
+            x: dirX * L,
+            y: yBase + 0.055,
+            z: dirZ * L,
+            t0: tAppear + 0.4,
+          });
+        }
+      }
+
+      // 2. Dark inner core so nothing bleeds through
+      for (let i = 0; i < 2400; i++) {
+        const y = Y0 + (Y1 - Y0) * Math.pow(Math.random(), 0.75);
+        const w = (y - Y0) / (Y1 - Y0);
+        const r = envelope(w) * 0.28 * Math.sqrt(Math.random());
+        const phi = rand(0, Math.PI * 2);
+        particles.push({
+          x: r * Math.cos(phi),
+          y,
+          z: r * Math.sin(phi),
+          col: [12, 42, 22],
+          char: "#",
+          t0: 0.4 + w * 2.1,
+          type: "core",
+        });
+      }
+
+      // 3. Tree Trunk
+      for (let i = 0; i < 650; i++) {
+        const y = Y1 + rand(0, 0.09);
+        const phi = rand(0, Math.PI * 2);
+        const r = 0.055 * Math.sqrt(Math.random());
+        particles.push({
+          x: r * Math.cos(phi),
+          y,
+          z: r * Math.sin(phi),
+          col: TRUNK_BROWN,
+          char: "|",
+          t0: 2.6 + rand(0, 0.4),
+          type: "trunk",
+        });
+      }
+
+      // 4. Gold Spiral Garland
+      const garlandPts = 900;
+      const turns = 3.2;
+      for (let i = 0; i < garlandPts; i++) {
+        const u = i / garlandPts;
+        const yBase = Y0 + 0.04 + (Y1 - Y0 - 0.05) * u;
+        const angle = Math.PI * 2 * turns * u;
+        const swag = -0.025 * Math.abs(Math.sin(angle * 2.5));
+        const r = envelope(u) * 0.43 + 0.015;
+        particles.push({
+          x: r * Math.cos(angle),
+          y: yBase - swag,
+          z: r * Math.sin(angle),
+          col: GOLD,
+          char: i % 2 === 0 ? "~" : "*",
+          t0: 3.1 + u * 1.4,
+          type: "garland",
+          phase: u * 10,
+        });
+      }
+
+      // 5. Ornaments (Red, Gold, Pink, Blue baubles)
+      const baubleColors = [RED, GOLD, PINK, BLUE];
+      for (let i = 0; i < 42; i++) {
+        const u = 0.14 + 0.82 * Math.pow(Math.random(), 0.7);
+        const y = Y0 + u * (Y1 - Y0);
+        const angle = rand(0, Math.PI * 2);
+        const r = envelope(u) * 0.42;
+        const col = baubleColors[i % baubleColors.length];
+        particles.push({
+          x: r * Math.cos(angle),
+          y,
+          z: r * Math.sin(angle),
+          col,
+          char: "@",
+          t0: 4.4 + rand(0, 0.6),
+          type: "bauble",
+        });
+      }
+
+      // 6. Twinkling Fairy Lights on branch tips
+      tips.forEach((tip, idx) => {
+        if (idx % 2 === 0) {
+          const lightCols = [WARM_LIGHT, RED, GOLD, PINK];
+          particles.push({
+            x: tip.x * 1.02,
+            y: tip.y,
+            z: tip.z * 1.02,
+            col: lightCols[idx % lightCols.length],
+            char: "+",
+            t0: 5.0 + rand(0, 0.7),
+            type: "light",
+            phase: rand(0, Math.PI * 2),
+          });
+        }
+      });
+
+      // 7. Presents under the tree
+      const gifts = [
+        { cx: -0.22, cz: 0.14, w: 0.13, h: 0.075, d: 0.13, box: RED, ribbon: GOLD },
+        { cx: 0.21, cz: 0.12, w: 0.14, h: 0.085, d: 0.14, box: BLUE, ribbon: SNOW_WHITE },
+        { cx: -0.14, cz: -0.18, w: 0.12, h: 0.07, d: 0.12, box: PINK, ribbon: GOLD },
+        { cx: 0.16, cz: -0.15, w: 0.12, h: 0.065, d: 0.12, box: GOLD, ribbon: RED },
+      ];
+
+      gifts.forEach((g, gi) => {
+        const baseY = Y1 + 0.09;
+        for (let k = 0; k < 260; k++) {
+          const lx = rand(-g.w / 2, g.w / 2);
+          const ly = rand(0, g.h);
+          const lz = rand(-g.d / 2, g.d / 2);
+          // Snap to faces of the gift box
+          const face = k % 3;
+          const px = face === 0 ? (Math.random() < 0.5 ? -g.w / 2 : g.w / 2) : lx;
+          const py = face === 1 ? (Math.random() < 0.5 ? 0 : g.h) : ly;
+          const pz = face === 2 ? (Math.random() < 0.5 ? -g.d / 2 : g.d / 2) : lz;
+
+          const isRibbon = Math.abs(px) < 0.015 || Math.abs(pz) < 0.015;
+          particles.push({
+            x: g.cx + px,
+            y: baseY - py,
+            z: g.cz + pz,
+            col: isRibbon ? g.ribbon : g.box,
+            char: isRibbon ? "+" : "#",
+            t0: 5.6 + gi * 0.2,
+            type: "gift",
+          });
+        }
+      });
+    }
+
+    function project(x, y, z, angle) {
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const rx = x * cosA - z * sinA;
+      const rz = x * sinA + z * cosA;
+
+      const fov = 1.65;
+      const depth = fov + rz;
+      const scale = fov / Math.max(0.4, depth);
+
+      const sx = COLS / 2 + rx * scale * 68;
+      const sy = 5 + y * scale * 66;
+      return { sx, sy, rz, scale };
+    }
+
+    function drawStar(t, angle) {
+      if (t < 6.4) return;
+      const flash = Math.min(1, (t - 6.4) / 0.8);
+      const pulse = 0.85 + 0.25 * Math.sin(t * 5);
+      const top = project(0, 0.055, 0, angle);
+
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `bold ${Math.floor(22 * flash * pulse)}px Consolas, monospace`;
+      ctx.fillStyle = `rgba(255, 235, 120, ${flash})`;
+      ctx.shadowColor = "rgba(255, 215, 80, 0.95)";
+      ctx.shadowBlur = 16 * pulse;
+      ctx.fillText("★", top.sx * CW, top.sy * CH);
+      ctx.restore();
+    }
+
+    function drawMessage(t) {
+      if (t < 7.0) return;
+      const charsToShow = Math.min(MESSAGE.length, Math.floor((t - 7.0) * 14));
+      const visibleText = MESSAGE.slice(0, charsToShow);
+      const startCol = Math.floor((COLS - MESSAGE.length) / 2);
+      const row = ROWS - 4;
+
+      const ribbonCols = [RED, GOLD, PINK, [95, 220, 130]];
+      ctx.save();
+      ctx.font = "bold 13px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < visibleText.length; i++) {
+        const ch = visibleText[i];
+        const col = ribbonCols[i % ribbonCols.length];
+        ctx.fillStyle = `rgb(${col[0]}, ${col[1]}, ${col[2]})`;
+        ctx.fillText(ch, (startCol + i + 0.5) * CW, (row + 0.5) * CH);
+      }
+      ctx.restore();
+    }
+
+    function render(now) {
+      const t = (now - startTime) / 1000;
+      const angle = t * 0.65;
+
+      // Clear background
+      ctx.fillStyle = "#06070a";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Draw falling snow
+      ctx.font = "12px Consolas, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      snowFlakes.forEach((s) => {
+        const sy = (s.y + t * s.speed) % ROWS;
+        const sx = (s.x + Math.sin(t + s.y) * 1.2 + COLS) % COLS;
+        ctx.fillStyle = `rgba(220, 235, 255, ${s.alpha})`;
+        ctx.fillText(s.char, sx * CW, sy * CH);
+      });
+
+      // Project & depth-sort 3D tree particles
+      const projected = [];
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (t < p.t0) continue;
+        const grow = Math.min(1, (t - p.t0) / 0.45);
+        const pos = project(p.x * grow, p.y, p.z * grow, angle);
+        projected.push({ p, ...
